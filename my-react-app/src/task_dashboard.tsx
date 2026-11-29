@@ -1,7 +1,13 @@
-import React, { createContext, useContext, useState, useMemo, ReactNode } from 'react';
-import { BrowserRouter, Routes, Route, Link, Outlet } from 'react-router-dom';
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useMemo,
+  ReactNode,
+} from "react";
+import { BrowserRouter, Routes, Route, Link, Outlet } from "react-router-dom";
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
 
 // ==========================================
 // 1. 型定義 (要件1)
@@ -13,7 +19,7 @@ export interface Task {
   createdAt: string;
 }
 
-export type FilterType = 'all' | 'active' | 'completed';
+export type FilterType = "all" | "active" | "completed";
 
 interface TaskStore {
   tasks: Task[];
@@ -25,54 +31,48 @@ interface TaskStore {
 // ==========================================
 // 2. Zustand ストア (要件2)
 // ==========================================
-export const useTaskStore = create<TaskStore>()(
-  persist(
-    (set) => ({
-      tasks: [],
-      addTask: (title: string) =>
-        set((state) => ({
-          tasks: [
-            ...state.tasks,
-            {
-              id: crypto.randomUUID(),
-              title,
-              completed: false,
-              createdAt: new Date().toISOString(),
-            },
-          ],
-        })),
-      deleteTask: (id: string) =>
-        set((state) => ({
-          tasks: state.tasks.filter((task) => task.id !== id),
-        })),
-      toggleTask: (id: string) =>
-        set((state) => ({
-          tasks: state.tasks.map((task) =>
-            task.id === id ? { ...task, completed: !task.completed } : task
-          ),
-        })),
-    }),
-    {
-      name: 'task-dashboard-storage',
-    }
-  )
-);
-
+export const useTaskStore = create<TaskStore>()((set) => ({
+  tasks: [],
+  addTask: (title) =>
+    set((state) => ({
+      tasks: [
+        ...state.tasks,
+        {
+          id: crypto.randomUUID(),
+          title,
+          completed: false,
+          createdAt: new Date().toISOString(),
+        },
+      ],
+    })),
+  deleteTask: (id) =>
+    set((state) => ({
+      tasks: state.tasks.filter((t) => t.id !== id),
+    })),
+  toggleTask: (id) =>
+    set((state) => ({
+      tasks: state.tasks.map((t) =>
+        t.id === id ? { ...t, completed: !t.completed } : t,
+      ),
+    })),
+}));
 // ==========================================
 // 3. ThemeContext (要件3)
 // ==========================================
 interface ThemeContextType {
-  theme: 'light' | 'dark';
+  theme: "light" | "dark";
   toggle: () => void;
 }
 
-export const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+export const ThemeContext = createContext<ThemeContextType | undefined>(
+  undefined,
+);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = useState<"light" | "dark">("light");
 
   const toggle = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+    setTheme((prev) => (prev === "light" ? "dark" : "light"));
   };
 
   return (
@@ -85,7 +85,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 export function useTheme() {
   const context = useContext(ThemeContext);
   if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider');
+    throw new Error("useTheme must be used within a ThemeProvider");
   }
   return context;
 }
@@ -96,11 +96,11 @@ export function useTheme() {
 export function useFilteredTasks(tasks: Task[], filter: FilterType): Task[] {
   return useMemo(() => {
     switch (filter) {
-      case 'active':
+      case "active":
         return tasks.filter((task) => !task.completed);
-      case 'completed':
+      case "completed":
         return tasks.filter((task) => task.completed);
-      case 'all':
+      case "all":
       default:
         return tasks;
     }
@@ -118,19 +118,19 @@ function Header() {
   return (
     <header
       style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        padding: '1rem',
-        borderBottom: '1px solid #ccc',
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        padding: "1rem",
+        borderBottom: "1px solid #ccc",
       }}
     >
-      <nav style={{ display: 'flex', gap: '1rem' }}>
+      <nav style={{ display: "flex", gap: "1rem" }}>
         <Link to="/">ダッシュボード</Link>
         <Link to="/tasks">タスク一覧</Link>
       </nav>
       <button onClick={toggle}>
-        現在のテーマ: {theme === 'light' ? '☀️ Light' : '🌙 Dark'}
+        現在のテーマ: {theme === "light" ? "☀️ Light" : "🌙 Dark"}
       </button>
     </header>
   );
@@ -141,16 +141,16 @@ function Layout() {
   const { theme } = useTheme();
 
   const containerStyle: React.CSSProperties = {
-    minHeight: '100vh',
-    backgroundColor: theme === 'light' ? '#ffffff' : '#1a202c',
-    color: theme === 'light' ? '#1a202c' : '#f7fafc',
-    transition: 'all 0.2s',
+    minHeight: "100vh",
+    backgroundColor: theme === "light" ? "#ffffff" : "#1a202c",
+    color: theme === "light" ? "#1a202c" : "#f7fafc",
+    transition: "all 0.2s",
   };
 
   return (
     <div style={containerStyle}>
       <Header />
-      <main style={{ padding: '1.5rem', maxWidth: '800px', margin: '0 auto' }}>
+      <main style={{ padding: "1.5rem", maxWidth: "800px", margin: "0 auto" }}>
         <Outlet />
       </main>
     </div>
@@ -167,15 +167,17 @@ function StatCard({ label, count }: StatCardProps) {
   return (
     <div
       style={{
-        border: '1px solid #ccc',
-        borderRadius: '8px',
-        padding: '1rem',
+        border: "1px solid #ccc",
+        borderRadius: "8px",
+        padding: "1rem",
         flex: 1,
-        textAlign: 'center',
+        textAlign: "center",
       }}
     >
-      <div style={{ fontSize: '0.9rem', opacity: 0.8 }}>{label}</div>
-      <div style={{ fontSize: '2rem', fontWeight: 'bold', marginTop: '0.5rem' }}>
+      <div style={{ fontSize: "0.9rem", opacity: 0.8 }}>{label}</div>
+      <div
+        style={{ fontSize: "2rem", fontWeight: "bold", marginTop: "0.5rem" }}
+      >
         {count}
       </div>
     </div>
@@ -188,26 +190,29 @@ interface TaskFormProps {
 }
 
 function TaskForm({ onAdd }: TaskFormProps) {
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = title.trim();
     if (!trimmed) return;
     onAdd(trimmed);
-    setTitle('');
+    setTitle("");
   };
 
   return (
-    <form onSubmit={handleSubmit} style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
+    <form
+      onSubmit={handleSubmit}
+      style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem" }}
+    >
       <input
         type="text"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder="新しいタスクを入力..."
-        style={{ flex: 1, padding: '0.5rem' }}
+        style={{ flex: 1, padding: "0.5rem" }}
       />
-      <button type="submit" style={{ padding: '0.5rem 1rem' }}>
+      <button type="submit" style={{ padding: "0.5rem 1rem" }}>
         追加
       </button>
     </form>
@@ -225,24 +230,33 @@ function TaskItem({ task, onToggle, onDelete }: TaskItemProps) {
   return (
     <li
       style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '0.75rem',
-        borderBottom: '1px solid #eee',
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        padding: "0.75rem",
+        borderBottom: "1px solid #eee",
       }}
     >
-      <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+      <label
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "0.5rem",
+          cursor: "pointer",
+        }}
+      >
         <input
           type="checkbox"
           checked={task.completed}
           onChange={() => onToggle(task.id)}
         />
-        <span style={{ textDecoration: task.completed ? 'line-through' : 'none' }}>
+        <span
+          style={{ textDecoration: task.completed ? "line-through" : "none" }}
+        >
           {task.title}
         </span>
       </label>
-      <button onClick={() => onDelete(task.id)} style={{ color: 'red' }}>
+      <button onClick={() => onDelete(task.id)} style={{ color: "red" }}>
         削除
       </button>
     </li>
@@ -264,7 +278,7 @@ export function DashboardPage() {
   return (
     <div>
       <h2>ダッシュボード</h2>
-      <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
+      <div style={{ display: "flex", gap: "1rem", marginTop: "1rem" }}>
         <StatCard label="総タスク数" count={totalCount} />
         <StatCard label="完了済み" count={completedCount} />
         <StatCard label="未完了" count={activeCount} />
@@ -276,7 +290,7 @@ export function DashboardPage() {
 // タスク一覧ページ
 export function TaskListPage() {
   const { tasks, addTask, deleteTask, toggleTask } = useTaskStore();
-  const [filter, setFilter] = useState<FilterType>('all');
+  const [filter, setFilter] = useState<FilterType>("all");
 
   const filteredTasks = useFilteredTasks(tasks, filter);
 
@@ -285,14 +299,20 @@ export function TaskListPage() {
       <h2>タスク一覧</h2>
       <TaskForm onAdd={addTask} />
 
-      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
-        <button onClick={() => setFilter('all')} disabled={filter === 'all'}>
+      <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem" }}>
+        <button onClick={() => setFilter("all")} disabled={filter === "all"}>
           すべて
         </button>
-        <button onClick={() => setFilter('active')} disabled={filter === 'active'}>
+        <button
+          onClick={() => setFilter("active")}
+          disabled={filter === "active"}
+        >
           未完了
         </button>
-        <button onClick={() => setFilter('completed')} disabled={filter === 'completed'}>
+        <button
+          onClick={() => setFilter("completed")}
+          disabled={filter === "completed"}
+        >
           完了済み
         </button>
       </div>
@@ -300,7 +320,7 @@ export function TaskListPage() {
       {filteredTasks.length === 0 ? (
         <p>該当するタスクはありません。</p>
       ) : (
-        <ul style={{ listStyle: 'none', padding: 0 }}>
+        <ul style={{ listStyle: "none", padding: 0 }}>
           {filteredTasks.map((task) => (
             <TaskItem
               key={task.id}
