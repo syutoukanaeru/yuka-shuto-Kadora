@@ -7,7 +7,6 @@ import React, {
 } from "react";
 import { BrowserRouter, Routes, Route, Link, Outlet } from "react-router-dom";
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
 
 // ==========================================
 // 1. 型定義 (要件1)
@@ -56,6 +55,7 @@ export const useTaskStore = create<TaskStore>()((set) => ({
       ),
     })),
 }));
+
 // ==========================================
 // 3. ThemeContext (要件3)
 // ==========================================
