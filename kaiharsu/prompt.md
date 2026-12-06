@@ -1,30 +1,63 @@
 # 役割
-あなたはUI/UXデザインとモダンなフロントエンド開発に精通したシニアフロントエンドエンジニアです。保守性が高く、アクセシビリティにも配慮された美しいコンポーネントを作成してください。
+
+あなたはUI/UXデザインとモダンなフロントエンド開発に精通したシニアフロントエンドエンジニアです。
 
 # 依頼内容
+
 以下の要件を満たす `UserProfileCard` コンポーネントを作成してください。
 
-## 1. 技術スタック
-- React（関数コンポーネント）
-- TypeScript（Propsの型定義を厳密に行うこと）
-- Tailwind CSS（スタイリングはすべてTailwindのユーティリティクラスを使用）
+- 技術スタック: React（関数コンポーネント）、TypeScript、Tailwind CSS
+- Props: `name` (string / 必須), `role` (string / 必須), `imageUrl` (string / オプショナル)
+- スタイル: 名刺のようなカード型のモダンなデザイン（角丸、影、適切な余白、タイポグラフィ）
+- フォールバック処理: `imageUrl` がない場合は `<img>` を表示せず、名前の頭文字（イニシャル）を表示するアバターに切り替えること
+- 省略せず完全なコードを出力すること
 
-## 2. コンポーネント仕様（Props）
-以下のプロパティを受け取れる `UserProfileCardProps` インターフェースを定義し、コンポーネントに適用してください。
-- `name`: `string`（必須） - ユーザーの名前
-- `role`: `string`（必須） - ユーザーの役職・肩書き
-- `imageUrl?`: `string`（任意） - プロフィール画像のURL
+# 実装コード例（UserProfileCard.tsx）
 
-## 3. UI・デザイン要件
-- 名刺をイメージしたモダンなカード型レイアウトにしてください。
-- 白背景（ダークモード対応は任意）をベースに、適度な角丸（`rounded-xl` 等）、繊細な枠線（`border`）、やわらかなドロップシャドウ（`shadow-md` 等）、ゆとりのある余白（`p-6` 等）を設定してください。
-- アバター画像（または代替アイコン）とテキスト情報（名前・役職）がバランスよく配置されるようにし、名前は太字で強調し、役職は控えめなグレー系の文字色で視認性と階層構造を持たせてください。
+```tsx
+import React, { useState } from "react";
 
-## 4. 条件分岐・フォールバック処理（重要）
-- `imageUrl` が渡された場合は、円形にトリミングされたプロフィール画像（`object-cover` 指定）を表示してください。また、画像の読み込みエラー（`onError`）が発生した場合にもフォールバック表示へ切り替わるようにするとより堅牢です。
-- `imageUrl` が未指定（`undefined` または空文字）の場合は、`<img>` タグを表示せず、代わりに `name` の頭文字（イニシャル）を中央に配置した円形のデザインアバター（背景色付き）を表示してください。
+export interface UserProfileCardProps {
+  name: string;
+  role: string;
+  imageUrl?: string;
+}
 
-## 5. 出力形式
-- コードの一部を省略（`// ...` など）せず、そのままファイルに保存して動作する完全な TypeScript（`.tsx`）コードを出力してください。
-- 名前付きエクスポート（`export const UserProfileCard`）とデフォルトエクスポートの両方、または適切なエクスポート形式で記述してください。
+export const UserProfileCard: React.FC<UserProfileCardProps> = ({
+  name,
+  role,
+  imageUrl,
+}) => {
+  const [imgError, setImgError] = useState(false);
 
+  const initial = name.trim().charAt(0).toUpperCase() || "?";
+  const showImage = Boolean(imageUrl && imageUrl.trim() !== "" && !imgError);
+
+  return (
+    <div className="max-w-sm w-full bg-white border border-slate-200 rounded-2xl shadow-md p-6 flex items-center gap-4 transition hover:shadow-lg">
+      {showImage ? (
+        <img
+          src={imageUrl}
+          alt={`${name}のプロフィール画像`}
+          onError={() => setImgError(true)}
+          className="w-16 h-16 rounded-full object-cover shrink-0 border border-slate-200"
+        />
+      ) : (
+        <div
+          aria-label={`${name}のアバター`}
+          className="w-16 h-16 rounded-full bg-indigo-600 text-white font-semibold text-xl flex items-center justify-center shrink-0 select-none"
+        >
+          {initial}
+        </div>
+      )}
+
+      <div className="min-w-0 flex-1">
+        <h2 className="text-lg font-bold text-slate-900 truncate">{name}</h2>
+        <p className="text-sm text-slate-500 truncate mt-0.5">{role}</p>
+      </div>
+    </div>
+  );
+};
+
+export default UserProfileCard;
+```
